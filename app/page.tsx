@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 export default function WeddingWebsite() {
   const events = [
@@ -27,10 +27,13 @@ export default function WeddingWebsite() {
     seconds: 0,
   });
 
+  const [rsvpMessage, setRsvpMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   useEffect(() => {
-    const timer = setInterval(() => {
+    const updateCountdown = () => {
       const now = new Date().getTime();
-      const distance = weddingDate.getTime() - now;
+      const distance = Math.max(0, weddingDate.getTime() - now);
 
       setTimeLeft({
         days: Math.floor(distance / (1000 * 60 * 60 * 24)),
@@ -38,10 +41,54 @@ export default function WeddingWebsite() {
         minutes: Math.floor((distance / (1000 * 60)) % 60),
         seconds: Math.floor((distance / 1000) % 60),
       });
-    }, 1000);
+    };
+
+    updateCountdown();
+
+    const timer = setInterval(updateCountdown, 1000);
 
     return () => clearInterval(timer);
   }, []);
+
+  async function handleRSVP(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const body = new URLSearchParams();
+
+    formData.forEach((value, key) => {
+      body.append(key, String(value));
+    });
+
+    setIsSubmitting(true);
+    setRsvpMessage("");
+
+    try {
+      await fetch(
+        "https://script.google.com/macros/s/AKfycbz-ITPu-3QgG1chm4yhGSRV7ZYwRS2L6h10CAyPRGQABZF2SOQY6-Iof9wIDbNy7Y3kZg/exec",
+        {
+          method: "POST",
+          mode: "no-cors",
+          body: body,
+        }
+      );
+
+      setRsvpMessage(
+        "Thank you! Your RSVP has been submitted. We look forward to celebrating with you."
+      );
+
+      form.reset();
+    } catch (error) {
+      console.error("RSVP submission error:", error);
+
+      setRsvpMessage(
+        "Sorry, something went wrong. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#f8f4ee] text-[#0d2240] font-serif">
@@ -91,14 +138,17 @@ export default function WeddingWebsite() {
                 <p className="text-4xl font-semibold">{timeLeft.days}</p>
                 <p className="uppercase text-xs tracking-widest mt-2">Days</p>
               </div>
+
               <div>
                 <p className="text-4xl font-semibold">{timeLeft.hours}</p>
                 <p className="uppercase text-xs tracking-widest mt-2">Hours</p>
               </div>
+
               <div>
                 <p className="text-4xl font-semibold">{timeLeft.minutes}</p>
                 <p className="uppercase text-xs tracking-widest mt-2">Minutes</p>
               </div>
+
               <div>
                 <p className="text-4xl font-semibold">{timeLeft.seconds}</p>
                 <p className="uppercase text-xs tracking-widest mt-2">Seconds</p>
@@ -129,6 +179,7 @@ export default function WeddingWebsite() {
           <p className="uppercase tracking-[0.3em] text-[#b58b3d] text-sm mb-3">
             Wedding Weekend
           </p>
+
           <h3 className="text-5xl font-light">Events</h3>
         </div>
 
@@ -194,6 +245,7 @@ export default function WeddingWebsite() {
           <p className="uppercase tracking-[0.3em] text-[#b58b3d] text-sm mb-3">
             Parking & Travel
           </p>
+
           <h3 className="text-5xl font-light">Getting There</h3>
         </div>
 
@@ -236,39 +288,72 @@ export default function WeddingWebsite() {
             Kindly RSVP before 1st May 2026.
           </p>
 
-          <form className="grid md:grid-cols-2 gap-6 text-left">
-            <input type="text" placeholder="Full Name" className="bg-white text-black rounded-xl px-5 py-4" />
-            <input type="email" placeholder="Email Address" className="bg-white text-black rounded-xl px-5 py-4" />
+          <form
+            onSubmit={handleRSVP}
+            className="grid md:grid-cols-2 gap-6 text-left"
+          >
+            <input
+              name="fullName"
+              type="text"
+              placeholder="Full Name"
+              required
+              className="bg-white text-black rounded-xl px-5 py-4"
+            />
 
-            <select className="bg-white text-black rounded-xl px-5 py-4">
-              <option>Attending Ceremony</option>
-              <option>Yes</option>
-              <option>No</option>
+            <input
+              name="email"
+              type="email"
+              placeholder="Email Address"
+              required
+              className="bg-white text-black rounded-xl px-5 py-4"
+            />
+
+            <select
+              name="ceremony"
+              required
+              className="bg-white text-black rounded-xl px-5 py-4"
+            >
+              <option value="">Attending Ceremony?</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
             </select>
 
-            <select className="bg-white text-black rounded-xl px-5 py-4">
-              <option>Attending Reception</option>
-              <option>Yes</option>
-              <option>No</option>
+            <select
+              name="reception"
+              required
+              className="bg-white text-black rounded-xl px-5 py-4"
+            >
+              <option value="">Attending Reception?</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
             </select>
 
             <input
+              name="dietary"
               type="text"
               placeholder="Dietary Requirements"
               className="bg-white text-black rounded-xl px-5 py-4 md:col-span-2"
             />
 
             <textarea
+              name="message"
               placeholder="Message to the couple"
               className="bg-white text-black rounded-xl px-5 py-4 md:col-span-2 min-h-[140px]"
             />
 
             <button
               type="submit"
-              className="md:col-span-2 bg-[#d4af63] text-[#0d2240] text-lg py-4 rounded-2xl font-semibold hover:opacity-90 transition"
+              disabled={isSubmitting}
+              className="md:col-span-2 bg-[#d4af63] text-[#0d2240] text-lg py-4 rounded-2xl font-semibold hover:opacity-90 transition disabled:opacity-60"
             >
-              Submit RSVP
+              {isSubmitting ? "Submitting..." : "Submit RSVP"}
             </button>
+
+            {rsvpMessage && (
+              <p className="md:col-span-2 text-center text-white">
+                {rsvpMessage}
+              </p>
+            )}
           </form>
         </div>
       </section>
@@ -277,6 +362,7 @@ export default function WeddingWebsite() {
       <footer className="py-10 text-center bg-[#f2ebde] text-[#5d6b80]">
         <p className="text-lg">Ryan & Kiren • July 2027 • London</p>
       </footer>
+
     </div>
   );
 }
