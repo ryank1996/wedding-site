@@ -1,26 +1,59 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 export default function WeddingWebsite() {
   const events = [
     {
-      title: "Gurdwara Ceremony",
-      date: "Saturday, 13 June 2026",
+      title: "Gurdwara Ceremonyy",
+      date: "Saturday, 3 July 2027",
       venue: "Sri Guru Singh Sabha",
       location: "Southall, London",
     },
     {
       title: "Reception",
-      date: "Sunday, 14 June 2026",
+      date: "Sunday, 4 July 2027",
       venue: "Hilton London Syon Park",
       location: "Brentford, London",
     },
   ];
 
+  const weddingDate = new Date("2027-07-03T00:00:00");
+
+  const [timeLeft, setTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = weddingDate.getTime() - now;
+
+      setTimeLeft({
+        days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((distance / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((distance / (1000 * 60)) % 60),
+        seconds: Math.floor((distance / 1000) % 60),
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#f8f4ee] text-[#0d2240] font-serif">
+
+      {/* HEADER */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-[#d9c7a2]">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-wide">R & K</h1>
-            <p className="text-sm tracking-[0.3em] uppercase text-[#b58b3d]">Wedding Weekend</p>
+            <p className="text-sm tracking-[0.3em] uppercase text-[#b58b3d]">
+              Wedding Weekend
+            </p>
           </div>
 
           <nav className="hidden md:flex gap-8 text-sm uppercase tracking-wider">
@@ -33,6 +66,7 @@ export default function WeddingWebsite() {
         </div>
       </header>
 
+      {/* HERO */}
       <section
         id="home"
         className="max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-2 gap-12 items-center"
@@ -50,22 +84,23 @@ export default function WeddingWebsite() {
             Invite you to celebrate their wedding weekend in London.
           </p>
 
+          {/* LIVE COUNTDOWN */}
           <div className="bg-white rounded-3xl shadow-xl p-6 border border-[#e8dcc4] mb-8">
             <div className="grid grid-cols-4 text-center gap-4">
               <div>
-                <p className="text-4xl font-semibold">258</p>
+                <p className="text-4xl font-semibold">{timeLeft.days}</p>
                 <p className="uppercase text-xs tracking-widest mt-2">Days</p>
               </div>
               <div>
-                <p className="text-4xl font-semibold">14</p>
+                <p className="text-4xl font-semibold">{timeLeft.hours}</p>
                 <p className="uppercase text-xs tracking-widest mt-2">Hours</p>
               </div>
               <div>
-                <p className="text-4xl font-semibold">36</p>
+                <p className="text-4xl font-semibold">{timeLeft.minutes}</p>
                 <p className="uppercase text-xs tracking-widest mt-2">Minutes</p>
               </div>
               <div>
-                <p className="text-4xl font-semibold">42</p>
+                <p className="text-4xl font-semibold">{timeLeft.seconds}</p>
                 <p className="uppercase text-xs tracking-widest mt-2">Seconds</p>
               </div>
             </div>
@@ -88,6 +123,7 @@ export default function WeddingWebsite() {
         </div>
       </section>
 
+      {/* EVENTS */}
       <section id="events" className="max-w-7xl mx-auto px-6 py-12">
         <div className="text-center mb-12">
           <p className="uppercase tracking-[0.3em] text-[#b58b3d] text-sm mb-3">
@@ -115,6 +151,7 @@ export default function WeddingWebsite() {
         </div>
       </section>
 
+      {/* HOTELS */}
       <section id="hotels" className="bg-white py-20 mt-12">
         <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
           <div>
@@ -134,12 +171,16 @@ export default function WeddingWebsite() {
 
             <div className="space-y-6 text-lg text-[#42526b]">
               <div className="bg-[#f8f4ee] rounded-2xl p-6">
-                <h4 className="text-2xl text-[#0d2240] mb-2">Hilton London Syon Park</h4>
+                <h4 className="text-2xl text-[#0d2240] mb-2">
+                  Hilton London Syon Park
+                </h4>
                 <p>Recommended wedding hotel with reserved guest rooms.</p>
               </div>
 
               <div className="bg-[#f8f4ee] rounded-2xl p-6">
-                <h4 className="text-2xl text-[#0d2240] mb-2">Travelodge Southall</h4>
+                <h4 className="text-2xl text-[#0d2240] mb-2">
+                  Travelodge Southall
+                </h4>
                 <p>Budget-friendly option close to the Gurdwara.</p>
               </div>
             </div>
@@ -147,6 +188,7 @@ export default function WeddingWebsite() {
         </div>
       </section>
 
+      {/* PARKING */}
       <section id="parking" className="max-w-7xl mx-auto px-6 py-20">
         <div className="text-center mb-12">
           <p className="uppercase tracking-[0.3em] text-[#b58b3d] text-sm mb-3">
@@ -179,6 +221,7 @@ export default function WeddingWebsite() {
         </div>
       </section>
 
+      {/* RSVP */}
       <section id="rsvp" className="bg-[#0d2240] text-white py-20">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <p className="uppercase tracking-[0.3em] text-[#d4af63] text-sm mb-3">
@@ -230,8 +273,9 @@ export default function WeddingWebsite() {
         </div>
       </section>
 
+      {/* FOOTER */}
       <footer className="py-10 text-center bg-[#f2ebde] text-[#5d6b80]">
-        <p className="text-lg">Ryan & Kiren • June 2026 • London</p>
+        <p className="text-lg">Ryan & Kiren • July 2027 • London</p>
       </footer>
     </div>
   );
