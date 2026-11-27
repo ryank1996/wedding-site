@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 export default function WeddingWebsite() {
   const events = [
     {
-      title: "Gurdwara Ceremonyy",
+      title: "Gurdwara Ceremony",
       date: "Saturday, 3 July 2027",
       venue: "Sri Guru Singh Sabha",
       location: "Southall, London",
